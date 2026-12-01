@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 # Build ~/.config/quickshell/caelestia: the packaged Caelestia shell with the dashboard's Weather tab
-# replaced by the iPad cast tab (hosts/m1/caelestia/CastTab.qml). Run again after a caelestia-shell update.
+# replaced by the iPad cast tab (hosts/m1/caelestia/CastTab.qml)
+# and finger gestures for the drawers (hosts/m1/caelestia/TouchGestures.qml). Run again after a caelestia-shell update.
 import pathlib, shutil, sys
 
 src = pathlib.Path("/etc/xdg/quickshell/caelestia")
@@ -17,7 +18,45 @@ for old, new in [
         sys.exit("caelestia-overlay: Content.qml changed upstream, nothing written")
     content = content.replace(old, new)
 
+# Finger gestures: TouchGestures.qml plus these hooks.
+touch = tab.parent / "TouchGestures.qml"
+patches = {
+    "modules/drawers/Interactions.qml": [
+        ("    property point dragStart\n", "    property var touch: null\n    property point dragStart\n"),
+        ("    onContainsMouseChanged: {\n        if (!containsMouse) {", "    onContainsMouseChanged: {\n        if (!containsMouse && !touch?.touchMode) {"),
+        ("        if (popouts.isDetached)\n            return;\n", "        if (popouts.isDetached)\n            return;\n\n"
+         "        if (touch?.touchMode) {\n            if (event.x < bar.implicitWidth)\n                bar.checkPopout(event.y);\n            return;\n        }\n"),
+    ],
+    "modules/drawers/ContentWindow.qml": [
+        # a wider strip along the edges takes input, so a finger can start a swipe there
+        ("activeWorkspace?.lastIpcObject.windows > 0)\n            return 0;", "activeWorkspace?.lastIpcObject.windows > 0)\n            return 16;"),
+        ("        return Math.max(...thresholds);", "        return Math.max(16, ...thresholds);"),
+        # tapping outside closes what a finger opened
+        ("                return true;\n            if (!conf.dashboard.showOnHover",
+         "                return true;\n            if (touchGestures.touchMode && (s.dashboard || s.utilities || (s.osd && panels.osd.hovered) || panels.popouts.hasCurrent))\n"
+         "                return true;\n            if (!conf.dashboard.showOnHover"),
+        ("            root.screenState.dashboard = false;\n            panels.popouts.hasCurrent = false;",
+         "            root.screenState.dashboard = false;\n            root.screenState.utilities = false;\n            root.screenState.osd = false;\n"
+         "            panels.osd.hovered = false;\n            panels.popouts.hasCurrent = false;"),
+        ("        fullscreen: root.hasFullscreen\n\n        Panels {",
+         "        fullscreen: root.hasFullscreen\n        touch: touchGestures\n\n        TouchGestures {\n            id: touchGestures\n\n"
+         "            area: interactions\n            panels: panels\n            screenState: root.screenState\n"
+         "            enabled: !root.hasFullscreen\n        }\n\n        Panels {"),
+    ],
+}
+patched = {}
+for name, edits in patches.items():
+    text = (src / name).read_text()
+    for old, new in edits:
+        if text.count(old) != 1:
+            sys.exit(f"caelestia-overlay: {name} changed upstream, nothing written")
+        text = text.replace(old, new)
+    patched[name] = text
+
 shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(src, dst, symlinks=True)
 (dst / "modules/dashboard/Content.qml").write_text(content)
 shutil.copy(tab, dst / "modules/dashboard/CastTab.qml")
+shutil.copy(touch, dst / "modules/drawers/TouchGestures.qml")
+for name, text in patched.items():
+    (dst / name).write_text(text)
