@@ -14,5 +14,9 @@
       "capsLockChanged": false,
       "numLockChanged": false
     }
+  },
+  "services": {
+    "weatherUnits": "celsius",
+    "sensorUnits": "celsius"
   }
 }

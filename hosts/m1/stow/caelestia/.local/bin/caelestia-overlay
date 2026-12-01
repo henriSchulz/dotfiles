@@ -28,6 +28,9 @@ patches = {
          "        if (touch?.touchMode) {\n            if (event.x < bar.implicitWidth)\n                bar.checkPopout(event.y);\n            return;\n        }\n"),
     ],
     "modules/drawers/ContentWindow.qml": [
+        # the launcher takes the keyboard at once: with OnDemand the typing landed in the window behind
+        ("WlrLayershell.keyboardFocus: screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None",
+         "WlrLayershell.keyboardFocus: screenState.launcher ? WlrKeyboardFocus.Exclusive : screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None"),
         # a wider strip along the edges takes input, so a finger can start a swipe there
         ("activeWorkspace?.lastIpcObject.windows > 0)\n            return 0;", "activeWorkspace?.lastIpcObject.windows > 0)\n            return 16;"),
         ("        return Math.max(...thresholds);", "        return Math.max(16, ...thresholds);"),
