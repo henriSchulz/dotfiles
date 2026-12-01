@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+# Build ~/.config/quickshell/caelestia: the packaged Caelestia shell with the dashboard's Weather tab
+# replaced by the iPad cast tab (hosts/m1/caelestia/CastTab.qml). Run again after a caelestia-shell update.
+import pathlib, shutil, sys
+
+src = pathlib.Path("/etc/xdg/quickshell/caelestia")
+dst = pathlib.Path.home() / ".config/quickshell/caelestia"
+tab = pathlib.Path(__file__).resolve().parents[4] / "caelestia/CastTab.qml"
+
+content = (src / "modules/dashboard/Content.qml").read_text()
+for old, new in [
+    ('component: weatherComponent,\n                iconName: "cloud",\n                text: Tr.tr("Weather"),\n                enabled: Config.dashboard.showWeather',
+     'component: castComponent,\n                iconName: "tablet_mac",\n                text: "iPad",\n                enabled: true'),
+    ('id: weatherComponent\n\n                WeatherTab {}', 'id: castComponent\n\n                CastTab {}'),
+]:
+    if content.count(old) != 1:
+        sys.exit("caelestia-overlay: Content.qml changed upstream, nothing written")
+    content = content.replace(old, new)
+
+shutil.rmtree(dst, ignore_errors=True)
+shutil.copytree(src, dst, symlinks=True)
+(dst / "modules/dashboard/Content.qml").write_text(content)
+shutil.copy(tab, dst / "modules/dashboard/CastTab.qml")
