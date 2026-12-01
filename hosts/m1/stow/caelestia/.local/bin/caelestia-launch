@@ -1,0 +1,5 @@
+#!/bin/sh
+# Start the Caelestia shell in place of the Omarchy shell (see ~/.config/hypr/caelestia.lua).
+# Caelestia has no polkit agent of its own, so hyprpolkitagent provides the password dialogs.
+systemctl --user start hyprpolkitagent.service
+exec systemd-cat -t caelestia qs -c caelestia -n
