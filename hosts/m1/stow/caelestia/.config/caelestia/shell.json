@@ -1,0 +1,12 @@
+{
+  "appearance": {
+    "anim": {
+      "durations": {
+        "scale": 0.7
+      }
+    }
+  },
+  "paths": {
+    "mediaGif": ""
+  }
+}
