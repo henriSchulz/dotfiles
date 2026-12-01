@@ -43,6 +43,28 @@ patches = {
          "            area: interactions\n            panels: panels\n            screenState: root.screenState\n"
          "            enabled: !root.hasFullscreen\n        }\n\n        Panels {"),
     ],
+    # the performance tab is wider than the iPad's 1024 px: scale it into what is left beside the bar
+    "modules/dashboard/Performance.qml": [
+        ("import QtQuick.Layouts\n", "import QtQuick.Layouts\nimport Quickshell\n"),
+        ("    implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth\n"
+         "    implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight\n",
+         "    readonly property real fit: QsWindow.window ? Math.min(1, (QsWindow.window.width - 180) / Math.max(1, content.implicitWidth)) : 1\n\n"
+         "    implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth * fit\n"
+         "    implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight * fit\n"),
+        ("        anchors.left: parent.left\n        anchors.right: parent.right\n        spacing: Tokens.spacing.medium\n        visible: !placeholder.active\n",
+         "        width: root.width / root.fit\n        transformOrigin: Item.TopLeft\n        scale: root.fit\n        spacing: Tokens.spacing.medium\n        visible: !placeholder.active\n"),
+    ],
+    # same for the media tab, which has a fixed size
+    "modules/dashboard/Media.qml": [
+        ("import QtQuick.Layouts\n", "import QtQuick.Layouts\nimport Quickshell\n"),
+        ("    implicitWidth: Tokens.sizes.dashboard.mediaTabWidth\n    implicitHeight: Tokens.sizes.dashboard.mediaTabHeight\n\n    BackgroundShapes {\n",
+         "    readonly property real fit: QsWindow.window ? Math.min(1, (QsWindow.window.width - 180) / Tokens.sizes.dashboard.mediaTabWidth) : 1\n\n"
+         "    implicitWidth: Tokens.sizes.dashboard.mediaTabWidth * fit\n    implicitHeight: Tokens.sizes.dashboard.mediaTabHeight * fit\n\n"
+         "    Item {\n    width: Tokens.sizes.dashboard.mediaTabWidth\n    height: Tokens.sizes.dashboard.mediaTabHeight\n"
+         "    transformOrigin: Item.TopLeft\n    scale: root.fit\n\n    BackgroundShapes {\n"),
+        ("                        implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth\n                    }\n                }\n            }\n        }\n    }\n}\n",
+         "                        implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth\n                    }\n                }\n            }\n        }\n    }\n    }\n}\n"),
+    ],
 }
 patched = {}
 for name, edits in patches.items():

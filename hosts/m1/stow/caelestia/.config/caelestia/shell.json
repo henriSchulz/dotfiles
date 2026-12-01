@@ -8,5 +8,11 @@
   },
   "paths": {
     "mediaGif": ""
+  },
+  "utilities": {
+    "toasts": {
+      "capsLockChanged": false,
+      "numLockChanged": false
+    }
   }
 }

@@ -2,4 +2,6 @@
 # Start the Caelestia shell in place of the Omarchy shell (see ~/.config/hypr/caelestia.lua).
 # Caelestia has no polkit agent of its own, so hyprpolkitagent provides the password dialogs.
 systemctl --user start hyprpolkitagent.service
+# ipadcast keeps fingers at the screen edges for the Velum shell; leave them to Caelestia's drawers.
+mkdir -p "$XDG_RUNTIME_DIR/ipadcast" && : > "$XDG_RUNTIME_DIR/ipadcast/edges-off"
 exec systemd-cat -t caelestia qs -c caelestia -n
